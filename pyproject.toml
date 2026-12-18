@@ -42,7 +42,7 @@ ruamel-yaml = "^0.18.17"
 ruff = "^0.6.9"
 commitizen = ">=2.20.3,<5.0.0"
 pre-commit = {version = ">=2.16,<5.0", python = ">=3.11"}
-ipykernel = "^7.2.0"
+ipykernel = {version = "^7.2.0", python = ">=3.11"}
 pytest = "^9.0.3"
 
 [tool.commitizen]
