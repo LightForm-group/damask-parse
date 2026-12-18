@@ -72,11 +72,11 @@ def test_help_version_info_uses_same_banner_parser(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def run(args: list[str], **kwargs: object) -> CompletedProcess[str]:
-        assert args == ["solver path/DAMASK_grid", "--help"]
+        assert args == ["DAMASK_grid", "--help"]
         return CompletedProcess(args, 0, _BANNER + "Usage: DAMASK_grid\n", "")
 
     monkeypatch.setattr(utils, "run", run)
-    info = utils.parse_damask_spectral_version_info("solver path/DAMASK_grid")
+    info = utils.parse_damask_spectral_version_info()
     assert info == {**_VERSION_INFO, "stderr": ""}
 
 

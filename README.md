@@ -16,7 +16,7 @@ dictionary parsed from the startup banner. It records the reported DAMASK
 the solver are omitted. MPI library and standard versions are separate.
 
 To read the same fields without simulation output, use
-`damask_parse.utils.parse_damask_spectral_version_info("DAMASK_grid")`. It runs
-the executable with `--help` and can only report fields present in that banner.
+`damask_parse.utils.parse_damask_spectral_version_info()`. It runs
+`DAMASK_grid --help` and can only report fields present in that banner.
 Use `parse_damask_banner(text)` from the same module if the output is already
 captured.

@@ -302,9 +302,9 @@ def parse_damask_banner(text: str) -> dict[str, str]:
 
 
 def parse_damask_spectral_version_info(
-    executable: str | Path = "DAMASK_spectral",
+    executable: str | Path = "DAMASK_grid",
 ) -> dict[str, str]:
-    """Run the solver's ``--help`` command and read its reported build information."""
+    """Run ``DAMASK_grid --help`` and read its reported build information."""
     proc = run(
         [str(executable), "--help"],
         capture_output=True,
