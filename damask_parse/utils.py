@@ -3,7 +3,7 @@
 from contextlib import contextmanager
 import os
 from pathlib import Path
-from subprocess import run, PIPE
+from subprocess import run
 import copy
 import re
 
@@ -273,24 +273,50 @@ def masked_array_from_list(arr, fill_value="x"):
         return data
 
 
-def parse_damask_spectral_version_info(executable="DAMASK_spectral"):
-    "Parse the DAMASK version number and compiler options from `DAMASK_spectral --help`."
-
-    proc = run(f"{executable} --help", stdout=PIPE, stderr=PIPE, shell=True)
-    stdout, stderr = proc.stdout.decode(), proc.stderr.decode()
-
-    ver_str = re.search("Version: (.*)", stdout).group(1).strip()
-    comp_with_str = re.search("Compiled with: (.*)", stdout).group(1).strip()
-    comp_opts_str = re.search("Compiler options: (.*)", stdout).group(1).strip()
-
-    damask_spectral_info = {
-        "version": ver_str,
-        "compiled_with": comp_with_str,
-        "compiler_options": comp_opts_str,
-        "stderr": stderr.strip(),
+def parse_damask_banner(text: str) -> dict[str, str]:
+    """Read reported version and compiler fields from a DAMASK startup banner."""
+    fields = {
+        "Version": "version",
+        "Compiled with": "compiled_with",
+        "Compiler options": "compiler_options",
+        "Compiled for": "compiled_for",
+        "PETSc version": "petsc_version",
+        "MPI standard": "mpi_standard",
+        "OpenMP version": "openmp_version",
     }
+    info: dict[str, str] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        label, _, value = line.partition(":")
+        if label in fields and (value := value.strip()):
+            info.setdefault(fields[label], value)
+        elif match := re.match(
+            r"(?P<library>Open MPI|MPICH|Intel\(R\) MPI Library)"
+            r"(?:\s+Version:?\s+|\s+v)(?P<version>\d+(?:\.\d+)+[^\s,]*)",
+            line,
+            re.IGNORECASE,
+        ):
+            info.setdefault("mpi_library", match["library"])
+            info.setdefault("mpi_version", match["version"])
+    return info
 
-    return damask_spectral_info
+
+def parse_damask_spectral_version_info(
+    executable: str | Path = "DAMASK_grid",
+) -> dict[str, str]:
+    """Run ``DAMASK_grid --help`` and read its reported build information."""
+    proc = run(
+        [str(executable), "--help"],
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=120,
+    )
+    info = parse_damask_banner(proc.stdout)
+    if "version" not in info:
+        raise ValueError("DAMASK --help output did not report a solver version.")
+    return {**info, "stderr": proc.stderr.strip()}
 
 
 def volume_element_from_2D_microstructure(
