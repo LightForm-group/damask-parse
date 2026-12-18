@@ -4,14 +4,80 @@ Tests `read_spectral_stdout` and `read_spectral_stderr`.
 
 """
 
-import numpy as np
+from pathlib import Path
+from subprocess import CompletedProcess
 
+import numpy as np
+import pytest
+
+from damask_parse import utils
 from damask_parse.readers import (
     parse_increment,
     parse_mechanical_iteration,
     read_spectral_stdout,
 )
 from tests.test_readers import get_test_data_file_path
+
+
+_BANNER = """\
+   Version: 3.1.0-rc1
+   Compiled with: GCC version 15.2.0
+   Compiler options: -O2 -fopenmp
+   Compiled for: Linux on x86_64
+   PETSc version: 3.24.4
+   Open MPI v5.0.10, package: Open MPI
+   MPI standard: 3.1
+   OpenMP version: 201511
+"""
+_VERSION_INFO = {
+    "version": "3.1.0-rc1",
+    "compiled_with": "GCC version 15.2.0",
+    "compiler_options": "-O2 -fopenmp",
+    "compiled_for": "Linux on x86_64",
+    "petsc_version": "3.24.4",
+    "mpi_library": "Open MPI",
+    "mpi_version": "5.0.10",
+    "mpi_standard": "3.1",
+    "openmp_version": "201511",
+}
+
+
+@pytest.mark.parametrize(
+    ("banner", "expected"),
+    [
+        (_BANNER, _VERSION_INFO),
+        ("MPICH Version:\t4.2.3\n", {"mpi_library": "MPICH", "mpi_version": "4.2.3"}),
+        ("", {}),
+    ],
+)
+def test_read_spectral_stdout_version_info(
+    tmp_path: Path, banner: str, expected: dict[str, str]
+) -> None:
+    path = tmp_path / "stdout.log"
+    path.write_text(
+        " Date: 09/04/2026\n Time: 23:06:05\n"
+        + banner
+        + " "
+        + "#" * 75
+        + "\n Version: not from the startup banner\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    out = read_spectral_stdout(path, concat_arrays=False)
+    assert out["version_info"] == expected
+    assert out["increments"] == []
+
+
+def test_help_version_info_uses_same_banner_parser(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def run(args: list[str], **kwargs: object) -> CompletedProcess[str]:
+        assert args == ["solver path/DAMASK_grid", "--help"]
+        return CompletedProcess(args, 0, _BANNER + "Usage: DAMASK_grid\n", "")
+
+    monkeypatch.setattr(utils, "run", run)
+    info = utils.parse_damask_spectral_version_info("solver path/DAMASK_grid")
+    assert info == {**_VERSION_INFO, "stderr": ""}
 
 
 def test_read_spectral_stdout_simple():

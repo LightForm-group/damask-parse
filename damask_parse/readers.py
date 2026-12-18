@@ -16,6 +16,7 @@ from damask_parse.utils import (
     get_phase_data,
     reshape_field_data,
     apply_grain_average,
+    parse_damask_banner,
 )
 
 __all__ = [
@@ -58,6 +59,7 @@ TERM_TIME_PAT = re.compile(
 def read_spectral_stdout(
     path: str | Path, encoding: str = "utf8", concat_arrays: bool = True
 ) -> dict[str, Any]:
+    """Read simulation output, including the build information in its startup banner."""
     path = Path(path)
 
     with path.open("r", encoding=encoding) as handle:
@@ -87,6 +89,7 @@ def read_spectral_stdout(
 
     out = {
         "increments": inc_dat_list,
+        "version_info": parse_damask_banner(incs_split[0]),
         "start_time": start_time_match.group(1),
         "start_date": start_date_match.group(1),
         "end_date": end_date,
