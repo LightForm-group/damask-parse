@@ -39,11 +39,11 @@ damask = "^3.0.0"
 ruamel-yaml = "^0.18.17"
 
 [tool.poetry.group.dev.dependencies]
-ruff = "^0.6.9"
-commitizen = ">=2.20.3,<5.0.0"
+ruff = {version = "^0.6.9", python = ">=3.11"}
+commitizen = {version = ">=2.20.3,<5.0.0", python = ">=3.11"}
 pre-commit = {version = ">=2.16,<5.0", python = ">=3.11"}
 ipykernel = {version = "^7.2.0", python = ">=3.11"}
-pytest = "^9.0.3"
+pytest = {version = "^9.0.3", python = ">=3.11"}
 
 [tool.commitizen]
 name = "cz_conventional_commits"
