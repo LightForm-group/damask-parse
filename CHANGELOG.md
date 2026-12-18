@@ -1,4 +1,25 @@
 
+<a name="v0.7.0"></a>
+## [v0.7.0](https://github.com/LightForm-group/damask-parse/compare/v0.6.2...v0.7.0) - 2026.12.18
+
+### ✨ Features
+
+* record solver versions from DAMASK startup banners
+
+### 🐛 Bug Fixes
+
+* unlock patched tornado for development on Python 3.11+
+* unlock patched filelock for development on Python 3.11+
+* default DAMASK version checks to the grid solver
+
+### 👷 Build changes
+
+* restrict all development dependencies to Python 3.11+
+* **deps:** bump pillow from 12.2.0 to 12.3.0
+* **deps-dev:** bump virtualenv from 20.36.1 to 21.14.13
+* **deps-dev:** bump tornado from 6.5.5 to 6.5.8
+
+
 <a name="v0.6.2"></a>
 ## [v0.6.2](https://github.com/LightForm-group/damask-parse/compare/v0.6.1...v0.6.2) - 2026.04.16
 
