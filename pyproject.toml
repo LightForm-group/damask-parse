@@ -41,7 +41,7 @@ ruamel-yaml = "^0.18.17"
 [tool.poetry.group.dev.dependencies]
 ruff = "^0.6.9"
 commitizen = ">=2.20.3,<5.0.0"
-pre-commit = ">=2.16,<5.0"
+pre-commit = {version = ">=2.16,<5.0", python = ">=3.11"}
 ipykernel = "^7.2.0"
 pytest = "^9.0.3"
 
